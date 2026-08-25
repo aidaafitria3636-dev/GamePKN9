@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Operasi Sandi Sekolah: Misteri Lima Zona</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Special+Elite&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .classified-font {
+            font-family: 'Special Elite', cursive;
+        }
+        @keyframes pulse-slow {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .animate-pulse-slow {
+            animation: pulse-slow 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 h-full flex flex-col selection:bg-amber-500 selection:text-slate-950">
+
+    <div id="login-gate" class="fixed inset-0 bg-slate-950 z-50 flex items-center justify-center p-4">
+        <div class="max-w-md w-full bg-slate-900 border border-amber-500/30 rounded-3xl p-6 md:p-8 shadow-2xl relative overflow-hidden text-center">
+            <div class="absolute -top-10 -right-10 text-amber-500/5 pointer-events-none">
+                <i class="fa-solid fa-lock text-9xl"></i>
+            </div>
+            <div class="w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 mx-auto mb-4">
+                <i class="fa-solid fa-user-secret text-2xl"></i>
+            </div>
+            <span class="text-xs px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-400 font-semibold border border-amber-500/20 inline-block mb-3">
+                <i class="fa-solid fa-shield-halved"></i> Terminal Intelijen Nasional
+            </span>
+            <h2 class="text-xl font-extrabold text-white mb-2">AUTORISASI AGEN DETEKTIF</h2>
+            <p class="text-xs text-slate-300 mb-6 leading-relaxed">
+                Masukkan sandi akses rahasia yang telah diberikan oleh Guru Pembimbing untuk membuka terminal investigasi Operasi Sandi Sekolah.
+            </p>
+            <div class="space-y-4">
+                <div class="relative">
+                    <input type="password" id="passcode-input" placeholder="Masukkan sandi akses guru..." class="w-full px-4 py-3 bg-slate-950 border border-slate-800 rounded-xl text-center text-amber-400 font-mono tracking-widest placeholder:text-slate-600 focus:outline-none focus:border-amber-500 transition text-sm">
+                </div>
+                <button onclick="verifyPasscode()" class="w-full py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm rounded-xl transition shadow-lg flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-key"></i>
+                    <span>Verifikasi Sandi Akses</span>
+                </button>
+                <div id="login-error" class="text-xs text-red-400 font-medium hidden">
+                    <i class="fa-solid fa-circle-xmark"></i> Sandi akses salah! Hubungi guru pembimbing untuk mendapatkan sandi verifikasi.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <header class="bg-slate-900 border-b border-slate-800 px-4 py-3 flex items-center justify-between shrink-0 shadow-lg">
+        <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
+                <i class="fa-solid fa-user-secret text-lg"></i>
+            </div>
+            <div>
+                <h1 class="text-sm md:text-base font-bold text-slate-100 tracking-wider">OPERASI SANDI SEKOLAH</h1>
+                <p class="text-xs text-amber-400 font-medium">Misteri Lima Zona • Divisi Intelijen Pancasila</p>
+            </div>
+        </div>
+        <div class="flex items-center space-x-4">
+            <div class="hidden sm:flex flex-col items-end">
+                <span class="text-xs text-slate-400">Status Kriptografi</span>
+                <span id="passwords-counter" class="text-xs font-bold text-amber-400">0 / 5 Sandi Terkumpul</span>
+            </div>
+            <button onclick="toggleBriefing()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-lg border border-slate-700 transition flex items-center space-x-1.5">
+                <i class="fa-solid fa-file-shield text-amber-400"></i>
+                <span>File Misi</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="flex-1 overflow-hidden relative flex flex-col md:flex-row">
+        
+        <!-- Left Pane: Map and Zone Selector -->
+        <section id="map-view" class="flex-1 flex flex-col p-4 md:p-6 overflow-y-auto">
+            <!-- Detective Welcome Banner -->
+            <div class="bg-gradient-to-r from-amber-950/40 via-slate-900 to-slate-900 border border-amber-500/20 rounded-2xl p-5 mb-6 shadow-xl relative overflow-hidden">
+                <div class="absolute -right-10 -bottom-10 text-amber-500/5 pointer-events-none">
+                    <i class="fa-solid fa-fingerprint text-9xl"></i>
+                </div>
+                <div class="relative z-10">
+                    <div class="inline-flex items-center space-x-2 px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-400 text-xs font-semibold mb-2 border border-amber-500/20">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <span>Peta Investigasi Aktif (Akses Terverifikasi)</span>
+                    </div>
+                    <h2 class="text-xl md:text-2xl font-extrabold text-white mb-2">Pilih Zona untuk Memulai Investigasi</h2>
+                    <p class="text-xs md:text-sm text-slate-300 max-w-2xl leading-relaxed">
+                        Dokumen rahasia negara telah dikunci di Perpustakaan Sekolah. Untuk membuka brankas utama, kamu harus menelusuri 4 zona awal, menemukan petunjuk rahasia, dan menjawab pertanyaan uji kompetensi wawasan kebangsaan dengan tepat!
+                    </p>
+                </div>
+            </div>
+
+            <!-- Zones Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pb-6" id="zones-grid">
+                <!-- Zones will be rendered dynamically via JavaScript -->
+            </div>
+        </section>
+
+        <div id="investigation-room" class="absolute inset-0 bg-slate-950 z-20 flex flex-col hidden overflow-y-auto">
+            <div class="bg-slate-900 border-b border-slate-800 px-4 py-3 flex items-center justify-between sticky top-0 z-30 shadow-md">
+                <button onclick="closeZone()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-lg border border-slate-700 transition flex items-center space-x-1.5">
+                    <i class="fa-solid fa-arrow-left text-amber-400"></i>
+                    <span>Kembali ke Peta</span>
+                </button>
+                <div class="text-center">
+                    <h3 id="room-zone-title" class="text-sm font-bold text-slate-100">Nama Zona</h3>
+                    <p class="text-xs text-amber-400" id="room-zone-subtitle">Zona Investigasi</p>
+                </div>
+                <div class="w-16"></div> <!-- spacer -->
+            </div>
+
+            <div class="flex-1 max-w-4xl w-full mx-auto p-4 md:p-8 flex flex-col justify-center space-y-6">
+                <!-- Clue Box -->
+                <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 md:p-6 shadow-xl backdrop-blur">
+                    <div class="flex items-center space-x-2 text-amber-400 text-xs font-bold uppercase tracking-wider mb-3">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <span>Petunjuk Sulit Ditemukan</span>
+                    </div>
+                    <blockquote id="room-clue" class="classified-font text-slate-300 text-sm md:text-base leading-relaxed italic bg-slate-950/50 p-4 rounded-xl border border-slate-800/80">
+                        "Clue text..."
+                    </blockquote>
+                </div>
+
+                <!-- Challenge / Question Box -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 md:p-6 shadow-xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center space-x-2 text-cyan-400 text-xs font-bold uppercase tracking-wider">
+                            <i class="fa-solid fa-puzzle-piece"></i>
+                            <span id="room-topic-badge">Pertanyaan Soal Detektif</span>
+                        </div>
+                        <span class="text-xs px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 font-mono" id="room-points-badge">+1 Password Digital</span>
+                    </div>
+
+                    <h4 id="room-question" class="text-base md:text-lg font-bold text-white mb-4">
+                        Pertanyaan...
+                    </h4>
+
+                    <!-- Answer Form Options -->
+                    <div id="room-answer-container" class="space-y-4">
+                        <!-- Dynamic options -->
+                    </div>
+
+                    <!-- Feedback message -->
+                    <div id="feedback-box" class="mt-4 hidden p-4 rounded-xl text-xs md:text-sm font-medium"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="final-vault-modal" class="absolute inset-0 bg-slate-950/95 backdrop-blur-md z-30 flex flex-col items-center justify-center p-4 hidden">
+            <div class="max-w-xl w-full bg-slate-900 border border-amber-500/30 rounded-3xl p-6 md:p-8 shadow-2xl text-center relative overflow-hidden">
+                <div class="absolute -top-12 -right-12 text-amber-500/5 pointer-events-none">
+                    <i class="fa-solid fa-vault text-9xl"></i>
+                </div>
+                
+                <div class="w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 mx-auto mb-4">
+                    <i class="fa-solid fa-vault text-2xl"></i>
+                </div>
+
+                <h3 class="text-xl md:text-2xl font-extrabold text-white mb-2">BRANKAS UTAMA PERPUSTAKAAN</h3>
+                <p class="text-xs md:text-sm text-slate-300 mb-6">
+                    Dokumen utama negara terkunci rapat di balik lemari besi tua. Masukkan atau konfirmasi 4 keping sandi digital yang berhasil kamu kumpulkan untuk membuka dokumen rahasia ini dan menyelesaikan misi!
+                </p>
+
+                <div id="vault-status-indicator" class="mb-6 p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs text-amber-400 font-mono">
+                    Keping Sandi Terkumpul: <span id="vault-collected-count">0</span> / 4
+                </div>
+
+                <div id="vault-unlocked-content" class="hidden space-y-4">
+                    <div class="bg-amber-500/10 border border-amber-500/30 p-4 rounded-xl text-left">
+                        <div class="text-xs font-bold text-amber-400 mb-1"><i class="fa-solid fa-award"></i> MISI SUKSES - DOKUMEN NEGARA TERBUKA!</div>
+                        <p class="text-xs text-slate-300 mb-3">Selamat, Detektif! Kamu telah membuktikan penguasaanmu terhadap Pancasila, UUD NRI 1945, Bhinneka Tunggal Ika, dan NKRI.</p>
+                        <div class="bg-slate-950 p-3 rounded-lg border border-slate-800 text-xs classified-font text-amber-300">
+                            "Pancasila dan Pembukaan UUD NRI 1945 alinea IV memiliki hubungan kausalitas organik (timbal balik) yang tidak terpisahkan sebagai dasar dan ideologi bernegara yang kokoh dari Sabang sampai Merauke."
+                        </div>
+                    </div>
+                    <button onclick="resetGame()" class="w-full py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm rounded-xl transition shadow-lg">
+                        Mulai Investigasi Baru
+                    </button>
+                </div>
+
+                <div id="vault-locked-actions" class="space-y-4">
+                    <button onclick="tryOpenVault()" id="vault-action-btn" class="w-full py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm rounded-xl transition shadow-lg flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-key"></i>
+                        <span>Buka Brankas Utama Sekarang</span>
+                    </button>
+                    <button onclick="closeFinalVault()" class="text-xs text-slate-400 hover:text-slate-200 transition">
+                        Kembali ke Peta
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="briefing-modal" class="absolute inset-0 bg-slate-950/80 backdrop-blur-sm z-40 flex items-center justify-center p-4 hidden">
+            <div class="max-w-md w-full bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-sm font-bold text-white flex items-center space-x-2">
+                        <i class="fa-solid fa-file-shield text-amber-400"></i>
+                        <span>Briefing Operasi Sandi Sekolah</span>
+                    </h3>
+                    <button onclick="toggleBriefing()" class="text-slate-400 hover:text-white text-xs"><i class="fa-solid fa-xmark text-lg"></i></button>
+                </div>
+                <div class="space-y-3 text-xs text-slate-300 leading-relaxed mb-6">
+                    <p><strong>Tujuan Misi:</strong> Menyelesaikan tantangan di 4 zona awal untuk mengumpulkan 4 sandi digital, lalu buka brankas rahasia di Zona Final (Perpustakaan).</p>
+                    <p><strong>Materi Uji:</strong> Pancasila, UUD NRI Tahun 1945, Bhinneka Tunggal Ika, dan NKRI.</p>
+                    <p><strong>Peraturan:</strong> Setiap pertanyaan detektif memerlukan analisis mendalam dan pilihan jawaban/argumen yang tepat sesuai konsep kenegaraan.</p>
+                </div>
+                <button onclick="toggleBriefing()" class="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs rounded-xl border border-slate-700 transition">
+                    Mengerti, Lanjutkan Investigasi
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // Game State & Data Zones corresponding to user investigation map
+        const zones = [
+            {
+                id: 1,
+                name: "Kantin Sekolah",
+                subtitle: "Zona Aroma & Suara",
+                icon: "fa-utensils",
+                clue: "Tempat ini ramai oleh berbagai macam selera, aroma makanan nusantara yang berbeda, dan gelak tawa siswa dari latar belakang suku yang beragam. Namun, di balik meja nomor 4 yang paling pojok, ada nampan berisi amplop misterius yang hanya bisa dibuka jika kamu memahami esensi persatuan dalam keberagaman.",
+                question: "Bagaimana cara mengimplementasikan nilai-nilai Bhinneka Tunggal Ika dalam pergaulan sehari-hari di lingkungan sekolah yang memiliki keberagaman suku, agama, dan ras?",
+                options: [
+                    "Menghargai perbedaan pendapat, tidak membeda-bedakan teman berdasarkan suku/agama, serta saling tolong-menolong dalam kebaikan.",
+                    "Hanya bergaul dengan kelompok suku atau daerah asal yang sama agar tercipta kenyamanan eksklusif.",
+                    "Mengabaikan keberagaman di sekolah dan menganggap semua siswa harus memiliki latar belakang budaya yang seragam."
+                ],
+                correctOption: 0,
+                explanation: "Tepat sekali! Bhinneka Tunggal Ika mengajarkan kita untuk merangkul perbedaan, saling menghormati, dan tidak diskriminatif dalam pergaulan sehari-hari di lingkungan sekolah.",
+                completed: false,
+                passwordKey: "SANDI-ALPHA-01"
+            },
+            {
+                id: 2,
+                name: "Parkiran Sekolah",
+                subtitle: "Zona Deretan Besi",
+                icon: "fa-motorcycle",
+                clue: "Tempat berbarisnya ratusan kendaraan roda dua yang tertib menghadap ke arah pintu gerbang utama, dijaga oleh garis-garis putih pembatas yang tegas. Kunci petunjuk kedua disembunyikan di bawah jok motor matic berwarna merah yang kuncinya tergantung pada pasal tentang bentuk negara.",
+                question: "Apa hubungan antara bentuk negara kesatuan (NKRI) dengan komitmen warga negara dalam menjaga keutuhan wilayah dari Sabang sampai Merauke?",
+                options: [
+                    "Bentuk kesatuan menjamin kedaulatan di bawah satu pemerintahan pusat yang sah, sehingga warga negara wajib memiliki komitmen bela negara dan menjaga persatuan wilayah tanpa terpecah belah.",
+                    "Bentuk kesatuan memberikan kebebasan bagi setiap daerah untuk melepaskan diri jika merasa tidak cocok dengan kebijakan pusat.",
+                    "Bentuk negara tidak memiliki kaitan apa pun dengan rasa nasionalisme dan keutuhan wilayah warga negara."
+                ],
+                correctOption: 0,
+                explanation: "Benar! NKRI menuntut adanya komitmen kuat dari seluruh warga negara untuk mempertahankan kedaulatan dan keutuhan teritorial dari Sabang sampai Merauke.",
+                completed: false,
+                passwordKey: "SANDI-BETA-02"
+            },
+            {
+                id: 3,
+                name: "Lab Komputer",
+                subtitle: "Zona Layar Biru",
+                icon: "fa-computer",
+                clue: "Ruangan dingin penuh deru kipas CPU dan kabel jaringan internet yang rumit. Di layar monitor utama yang menyala sendirian di tengah ruangan gelap, tertera sebuah soal keamanan jaringan yang membutuhkan angka sakral jumlah bab dalam UUD NRI Tahun 1945 setelah amandemen.",
+                question: "Jelaskan kedudukan Pancasila sebagai norma fundamental negara (staatsfundamentalnorm) terhadap Batang Tubuh UUD NRI Tahun 1945!",
+                options: [
+                    "Pancasila merupakan sumber dari segala sumber hukum dan norma fundamental tertinggi yang menjadi jiwa serta landasan ideologis bagi pembentukan Batang Tubuh UUD NRI 1945.",
+                    "Pancasila kedudukannya berada di bawah UUD NRI 1945 dan dapat diubah sewaktu-waktu oleh DPR tanpa dasar filosofis.",
+                    "Pancasila hanya sebagai simbol pajangan kelas tanpa pengaruh terhadap isi pasal-pasal konstitusi."
+                ],
+                correctOption: 0,
+                explanation: "Tepat! Sebagai staatsfundamentalnorm, Pancasila adalah norma dasar tertinggi yang mendasari keseluruhan tata hukum dan UUD NRI Tahun 1945.",
+                completed: false,
+                passwordKey: "SANDI-GAMMA-03"
+            },
+            {
+                id: 4,
+                name: "Mushola Sekolah",
+                subtitle: "Zona Ketenangan",
+                icon: "fa-place-of-worship",
+                clue: "Tempat suci penuh kedamaian di mana sajadah digelar berdampingan, mengajarkan ketundukan pada Tuhan Yang Maha Esa sekaligus toleransi antarumat beragama. Petunjuk terselip di dalam rak mukena, di balik buku tuntunan ibadah yang bersampul khusus.",
+                question: "Berikan contoh nyata bagaimana kerukunan antarumat beragama di sekolah dapat memperkuat ketahanan nasional dan integritas NKRI!",
+                options: [
+                    "Saling menghormati saat perayaan hari besar keagamaan, menjaga ketenangan ketika teman beribadah, dan bekerja sama dalam kegiatan bakti sosial sekolah.",
+                    "Memaksakan keyakinan pribadi kepada teman yang berbeda agama agar tercipta keseragaman ibadah di sekolah.",
+                    "Menjauhi kelompok agama lain demi menghindari gesekan sosial."
+                ],
+                correctOption: 0,
+                explanation: "Sempurna! Toleransi dan kerukunan antarumat beragama di sekolah adalah fondasi sosial yang memperkokoh persatuan nasional dan ketahanan NKRI.",
+                completed: false,
+                passwordKey: "SANDI-DELTA-04"
+            },
+            {
+                id: 5,
+                name: "Perpustakaan Sekolah",
+                subtitle: "Zona Arsip & Sunyi (Zona Final)",
+                icon: "fa-book-bookmark",
+                clue: "Tempat bersemayamnya ribuan jilid buku ilmu pengetahuan dan sejarah bangsa. Dokumen utama negara dikunci di dalam lemari besi tua di balik rak buku sejarah nasional, tepat di bawah patung Garuda Pancasila.",
+                question: "Jelaskan hubungan kausalitas organik (timbal balik) antara Pancasila dan Pembukaan UUD NRI Tahun 1945 Alinea IV!",
+                options: [
+                    "Pancasila tercantum secara resmi dalam Pembukaan UUD 1945 Alinea IV, di mana Pembukaan UUD 1945 merupakan penuangan jiwa Pancasila secara hukum, sehingga keduanya memiliki ikatan kausalitas timbal balik yang tidak terpisahkan.",
+                    "Pancasila dan Pembukaan UUD 1945 dibuat oleh badan yang berbeda dalam waktu dan era sejarah yang tidak saling berhubungan.",
+                    "Pancasila berdiri sendiri sebagai norma moral tanpa ada kaitannya dengan naskah Pembukaan UUD 1945."
+                ],
+                correctOption: 0,
+                explanation: "Luar biasa! Hubungan kausalitas organik berarti Pancasila menjiwai Pembukaan UUD 1945 Alinea IV dan Pembukaan UUD 1945 memberikan bentuk hukum yang kokoh bagi Pancasila.",
+                completed: true,
+                isFinal: true,
+                passwordKey: "BRANKAS-UTAMA-05"
+            }
+        ];
+
+        let collectedPasswords = [];
+        let activeZoneId = null;
+
+        // Verify Passcode "merdeka" (Hidden from interface, provided by teacher)
+        function verifyPasscode() {
+            const input = document.getElementById('passcode-input').value.trim().toLowerCase();
+            const errorBox = document.getElementById('login-error');
+
+            if (input === 'merdeka') {
+                document.getElementById('login-gate').classList.add('hidden');
+                renderZones();
+            } else {
+                errorBox.classList.remove('hidden');
+            }
+        }
+
+        // Allow pressing Enter on passcode input
+        document.getElementById('passcode-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                verifyPasscode();
+            }
+        });
+
+        // Render Zones on Peta Misi
+        function renderZones() {
+            const grid = document.getElementById('zones-grid');
+            grid.innerHTML = '';
+
+            zones.forEach(zone => {
+                const isFinal = zone.isFinal;
+                const isUnlocked = isFinal ? (collectedPasswords.length >= 4) : true;
+                const isCompleted = zone.completed;
+
+                let cardClass = "bg-slate-900 border-slate-800 hover:border-amber-500/50";
+                if (isFinal) {
+                    cardClass = isUnlocked 
+                        ? "bg-gradient-to-br from-amber-950/30 to-slate-900 border-amber-500/50 shadow-amber-500/10 shadow-xl animate-pulse-slow" 
+                        : "bg-slate-900/60 border-slate-800/80 opacity-75";
+                }
+
+                const cardHtml = `
+                    <div onclick="${isUnlocked ? `openZone(${zone.id})` : `showLockedFinalAlert()`}" class="${cardClass} border rounded-2xl p-5 transition cursor-pointer flex flex-col justify-between relative overflow-hidden group">
+                        <div class="absolute top-0 right-0 p-4 text-slate-700 group-hover:text-amber-500/20 transition">
+                            <i class="fa-solid ${zone.icon} text-4xl"></i>
+                        </div>
+                        <div class="relative z-10">
+                            <div class="flex items-center space-x-2 mb-3">
+                                <span class="w-7 h-7 rounded-lg bg-slate-800 text-amber-400 font-bold text-xs flex items-center justify-center border border-slate-700">0${zone.id}</span>
+                                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">${zone.subtitle}</span>
+                            </div>
+                            <h3 class="text-base font-bold text-white mb-2 group-hover:text-amber-400 transition">${zone.name}</h3>
+                            <p class="text-xs text-slate-400 line-clamp-2 leading-relaxed mb-4">${zone.clue}</p>
+                        </div>
+                        <div class="relative z-10 flex items-center justify-between pt-3 border-t border-slate-800/80">
+                            <span class="text-xs font-medium ${isCompleted ? 'text-emerald-400' : (isFinal && !isUnlocked ? 'text-red-400' : 'text-amber-400')}">
+                                ${isCompleted ? '<i class="fa-solid fa-circle-check"></i> Selesai (Sandi Didapat)' : (isFinal && !isUnlocked ? '<i class="fa-solid fa-lock"></i> Selesaikan 4 Zona Dulu' : '<i class="fa-solid fa-arrow-right"></i> Masuki Zona')}
+                            </span>
+                            ${isCompleted ? '<span class="text-xs px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-mono">Terpecahkan</span>' : ''}
+                        </div>
+                    </div>
+                `;
+                grid.innerHTML += cardHtml;
+            });
+
+            document.getElementById('passwords-counter').innerText = `${collectedPasswords.length} / 5 Sandi Terkumpul`;
+        }
+
+        function openZone(id) {
+            const zone = zones.find(z => z.id === id);
+            if (zone.isFinal) {
+                openFinalVault();
+                return;
+            }
+
+            activeZoneId = id;
+            document.getElementById('room-zone-title').innerText = zone.name;
+            document.getElementById('room-zone-subtitle').innerText = zone.subtitle;
+            document.getElementById('room-clue').innerText = `"${zone.clue}"`;
+            document.getElementById('room-question').innerText = zone.question;
+
+            const container = document.getElementById('room-answer-container');
+            container.innerHTML = '';
+
+            zone.options.forEach((opt, idx) => {
+                container.innerHTML += `
+                    <label class="flex items-start space-x-3 p-3.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-amber-500/40 cursor-pointer transition">
+                        <input type="radio" name="quiz-option" value="${idx}" class="mt-1 text-amber-500 focus:ring-amber-500 bg-slate-900 border-slate-700">
+                        <span class="text-xs md:text-sm text-slate-300 leading-relaxed">${opt}</span>
+                    </label>
+                `;
+            });
+
+            container.innerHTML += `
+                <button onclick="submitAnswer()" class="w-full mt-4 py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm rounded-xl transition shadow-lg">
+                    Periksa Jawaban Detektif
+                </button>
+            `;
+
+            document.getElementById('feedback-box').classList.add('hidden');
+            document.getElementById('investigation-room').classList.remove('hidden');
+        }
+
+        function closeZone() {
+            document.getElementById('investigation-room').classList.add('hidden');
+            activeZoneId = null;
+        }
+
+        function submitAnswer() {
+            const selected = document.querySelector('input[name="quiz-option"]:checked');
+            const feedbackBox = document.getElementById('feedback-box');
+
+            if (!selected) {
+                feedbackBox.className = "mt-4 p-4 rounded-xl text-xs md:text-sm font-medium bg-red-500/10 border border-red-500/30 text-red-400";
+                feedbackBox.innerHTML = "<i class='fa-solid fa-triangle-exclamation'></i> Harap pilih salah satu opsi jawaban analitis terlebih dahulu!";
+                feedbackBox.classList.remove('hidden');
+                return;
+            }
+
+            const zone = zones.find(z => z.id === activeZoneId);
+            const answerIdx = parseInt(selected.value);
+
+            if (answerIdx === zone.correctOption) {
+                if (!zone.completed) {
+                    zone.completed = true;
+                    if (!collectedPasswords.includes(zone.passwordKey)) {
+                        collectedPasswords.push(zone.passwordKey);
+                    }
+                }
+
+                feedbackBox.className = "mt-4 p-4 rounded-xl text-xs md:text-sm font-medium bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 space-y-2";
+                feedbackBox.innerHTML = `
+                    <div class="font-bold flex items-center space-x-2"><i class="fa-solid fa-circle-check"></i><span>Analisis Tepat, Detektif! Sandi Digital Diperoleh: <span class="font-mono bg-emerald-950 px-2 py-0.5 rounded border border-emerald-800">${zone.passwordKey}</span></span></div>
+                    <p class="text-slate-300 text-xs">${zone.explanation}</p>
+                    <button onclick="closeZone(); renderZones();" class="mt-2 px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs rounded-lg transition">Kembali ke Peta</button>
+                `;
+            } else {
+                feedbackBox.className = "mt-4 p-4 rounded-xl text-xs md:text-sm font-medium bg-red-500/10 border border-red-500/30 text-red-400";
+                feedbackBox.innerHTML = "<i class='fa-solid fa-circle-xmark'></i> Analisis kurang tepat. Tinjau kembali esensi Pancasila/Konstitusi dan coba lagi!";
+            }
+            feedbackBox.classList.remove('hidden');
+        }
+
+        function showLockedFinalAlert() {
+            // Using custom inline notification or prompt replacement instead of standard alert
+            const banner = document.createElement('div');
+            banner.className = "fixed bottom-5 right-5 z-50 bg-amber-500 text-slate-950 px-4 py-3 rounded-xl shadow-xl font-bold text-xs flex items-center space-x-2 transition animate-bounce";
+            banner.innerHTML = `<i class='fa-solid fa-lock text-sm'></i><span>Selesaikan minimal 4 zona awal untuk membuka Perpustakaan!</span>`;
+            document.body.appendChild(banner);
+            setTimeout(() => banner.remove(), 3500);
+        }
+
+        function openFinalVault() {
+            document.getElementById('vault-collected-count').innerText = collectedPasswords.length;
+            if (collectedPasswords.length >= 4) {
+                document.getElementById('vault-unlocked-content').classList.remove('hidden');
+                document.getElementById('vault-locked-actions').classList.add('hidden');
+                document.getElementById('vault-status-indicator').className = "mb-6 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-400 font-mono font-bold";
+                document.getElementById('vault-status-indicator').innerHTML = "<i class='fa-solid fa-unlock'></i> Semua 4 Sandi Digital Terverifikasi Lengkap!";
+            } else {
+                document.getElementById('vault-unlocked-content').classList.add('hidden');
+                document.getElementById('vault-locked-actions').classList.remove('hidden');
+            }
+            document.getElementById('final-vault-modal').classList.remove('hidden');
+        }
+
+        function closeFinalVault() {
+            document.getElementById('final-vault-modal').classList.add('hidden');
+        }
+
+        function tryOpenVault() {
+            if (collectedPasswords.length >= 4) {
+                openFinalVault();
+            } else {
+                showLockedFinalAlert();
+            }
+        }
+
+        function toggleBriefing() {
+            const modal = document.getElementById('briefing-modal');
+            modal.classList.toggle('hidden');
+        }
+
+        function resetGame() {
+            zones.forEach(z => {
+                if (!z.isFinal) z.completed = false;
+            });
+            collectedPasswords = [];
+            closeFinalVault();
+            renderZones();
+        }
+    </script>
+</body>
+</html>
